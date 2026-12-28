@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BandNav Pro — Live Huawei Band 8 Simulator</title>
+  <style>
+    :root {
+      --bg: #070a0f;
+      --card: #111722;
+      --card-hi: #1a2333;
+      --border: #253147;
+      --lime: #c6ff00;
+      --cyan: #00e5ff;
+      --orange: #ff9500;
+      --text: #f4f7fb;
+      --muted: #8e9bb0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #0f1b2e 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+    header {
+      text-align: center;
+      max-width: 680px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(198, 255, 0, 0.12);
+      border: 1px solid rgba(198, 255, 0, 0.35);
+      color: var(--lime);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+    h1 span { color: var(--lime); }
+    header p { color: var(--muted); font-size: 15px; line-height: 1.5; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 28px;
+      max-width: 960px;
+      width: 100%;
+      align-items: start;
+    }
+    @media (max-width: 780px) {
+      .layout { grid-template-columns: 1fr; justify-items: center; }
+    }
+
+    /* Realistic Huawei Band 8 Hardware Frame */
+    .watch-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 50%, rgba(0, 229, 255, 0.08), transparent 70%);
+    }
+    .strap {
+      width: 118px;
+      height: 46px;
+      background: linear-gradient(180deg, #12161d, #222933);
+      border-radius: 20px 20px 0 0;
+      border: 1px solid #2b3442;
+      border-bottom: none;
+    }
+    .strap.bottom {
+      background: linear-gradient(180deg, #222933, #12161d);
+      border-radius: 0 0 20px 20px;
+      border-top: none;
+      border-bottom: 1px solid #2b3442;
+    }
+    .watch-row {
+      display: flex;
+      align-items: center;
+    }
+    .watch-body {
+      width: 214px;
+      padding: 8px;
+      border-radius: 38px;
+      background: linear-gradient(145deg, #434e5d 0%, #171c23 48%, #323b47 100%);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.75), 0 0 40px rgba(0, 229, 255, 0.12);
+    }
+    .side-btn {
+      width: 6px;
+      height: 42px;
+      background: linear-gradient(180deg, #525e6f, #262d37);
+      border-radius: 0 4px 4px 0;
+    }
+    .amoled {
+      background: #000000;
+      border-radius: 31px;
+      padding: 18px 14px 14px;
+      min-height: 368px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      position: relative;
+      overflow: hidden;
+    }
+    .amoled::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, transparent 40%);
+      pointer-events: none;
+    }
+    .notif-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffb338, #ff8800);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(255, 149, 0, 0.4);
+    }
+    .band-header {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin-top: 8px;
+      text-align: center;
+    }
+    .arrow-box {
+      font-family: "Cascadia Mono", "Consolas", "DejaVu Sans Mono", monospace;
+      font-size: 19px;
+      line-height: 1.06;
+      letter-spacing: 1px;
+      white-space: pre;
+      text-align: center;
+      color: #ffffff;
+      margin: 12px 0;
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.22);
+    }
+    .hud-bar {
+      font-family: monospace;
+      font-size: 13px;
+      color: var(--lime);
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+      display: none;
+    }
+    .hud-bar.visible { display: block; }
+    .band-street {
+      font-size: 14px;
+      font-weight: 500;
+      color: #e4ebf5;
+      text-align: center;
+      line-height: 1.3;
+    }
+    .band-eta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-top: 5px;
+      text-align: center;
+    }
+    .band-eta.hidden { display: none; }
+    .band-time {
+      font-size: 11px;
+      color: #7c8799;
+      margin-top: 4px;
+    }
+    .band-pill {
+      width: 38px;
+      height: 4px;
+      background: #475263;
+      border-radius: 99px;
+      margin-top: 12px;
+    }
+
+    /* Controls Panel */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .grid-btns {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 8px;
+    }
+    button.chip {
+      background: var(--card-hi);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+    button.chip:hover { border-color: var(--cyan); }
+    button.chip.active {
+      background: var(--lime);
+      color: #090d00;
+      border-color: var(--lime);
+      font-weight: 800;
+    }
+    .style-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card-hi);
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .toggle-row span { font-size: 13px; font-weight: 600; }
+    .toggle-row small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+    input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--lime); cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="badge">● HUAWEI BAND 8 · LIVE SIMULATOR</div>
+    <h1>BandNav <span>Pro</span></h1>
+    <p>Preview interaktif notifikasi panah blok geometris 45° untuk layar 1,47" AMOLED Huawei Band 8. Klik manuver di samping untuk melihat hasilnya secara real-time.</p>
+  </header>
+
+  <main class="layout">
+    <section class="watch-stage">
+      <div class="strap"></div>
+      <div class="watch-row">
+        <div class="watch-body">
+          <div class="amoled">
+            <div style="display:flex;flex-direction:column;align-items:center;">
+              <div class="notif-icon">💬</div>
+              <div class="band-header" id="bandHeader">200 m · KIRI</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;">
+              <div class="arrow-box" id="arrowBox"></div>
+              <div class="hud-bar" id="hudBar">■■■■□□□</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;">
+              <div class="band-street" id="bandStreet">Jl. Jend. Sudirman</div>
+              <div class="band-eta" id="bandEta">⏱ 12 mnt · 08.05</div>
+              <div class="band-time">Baru saja</div>
+              <div class="band-pill"></div>
+            </div>
+          </div>
+        </div>
+        <div class="side-btn"></div>
+      </div>
+      <div class="strap bottom"></div>
+    </section>
+
+    <section class="panel">
+      <div>
+        <div class="section-title">1. Pilih Gaya Panah</div>
+        <div class="style-row" id="styleRow"></div>
+      </div>
+
+      <div>
+        <div class="section-title">2. Simulasi Manuver Navigasi (11 Skenario)</div>
+        <div class="grid-btns" id="maneuverGrid"></div>
+      </div>
+
+      <label class="toggle-row">
+        <div>
+          <span>Tampilkan ETA / Waktu Tiba (⏱ 12 mnt · 08.05)</span>
+          <small>Sisa waktu tempuh & estimasi jam tiba dari Google Maps</small>
+        </div>
+        <input type="checkbox" id="toggleEta" checked />
+      </label>
+
+      <label class="toggle-row">
+        <div>
+          <span>Tampilkan Bar Jarak HUD (■■■■□□□)</span>
+          <small>Indikator kedekatan belokan di bawah panah blok</small>
+        </div>
+        <input type="checkbox" id="toggleBar" />
+      </label>
+    </section>
+  </main>
+
+  <script>
+    const SCENARIOS = [
+      { id: "TURN_LEFT", label: "← Belok Kiri", header: "200 m · KIRI", street: "Jl. Jend. Sudirman", eta: "12 mnt · 08.05", bar: "■■■■□□□", badge: "←" },
+      { id: "TURN_RIGHT", label: "→ Belok Kanan", header: "150 m · KANAN", street: "Jl. MH Thamrin", eta: "10 mnt · 08.03", bar: "■■■■■□□", badge: "→" },
+      { id: "ROUNDABOUT", label: "↻ Bundaran Exit 2", header: "300 m · EXIT 2", street: "Jl. Merdeka", eta: "8 mnt · 08.01", bar: "■■■□□□□", badge: "↻" },
+      { id: "U_TURN_LEFT", label: "↶ Putar Balik", header: "50 m · PUTAR BALIK", street: "Jl. Sudirman", eta: "6 mnt · 07.59", bar: "■■■■■■□", badge: "↶" },
+      { id: "STRAIGHT", label: "↑ Lurus", header: "500 m · LURUS", street: "Jl. Gatot Subroto", eta: "15 mnt · 08.08", bar: "■■■□□□□", badge: "↑" },
+      { id: "SLIGHT_LEFT", label: "↖ Serong Kiri", header: "120 m · SERONG KIRI", street: "Jl. Rasuna Said", eta: "9 mnt · 08.02", bar: "■■■■■□□", badge: "↖" },
+      { id: "SLIGHT_RIGHT", label: "↗ Serong Kanan", header: "120 m · SERONG KANAN", street: "Jl. Asia Afrika", eta: "7 mnt · 08.00", bar: "■■■■■□□", badge: "↗" },
+      { id: "SHARP_LEFT", label: "↙ Tajam Kiri", header: "80 m · TAJAM KIRI", street: "Jl. Raya Dungus", eta: "5 mnt · 07.58", bar: "■■■■■□□", badge: "↙" },
+      { id: "KEEP_RIGHT", label: "↱ Tetap Kanan (Tol)", header: "400 m · TETAP KANAN", street: "Tol Dalam Kota", eta: "22 mnt · 08.15", bar: "■■■□□□□", badge: "↱" },
+      { id: "MERGE", label: "⑂ Gabung Jalur", header: "100 m · GABUNG", street: "Gerbang Tol Semanggi", eta: "18 mnt · 08.11", bar: "■■■■■□□", badge: "⑂" },
+      { id: "ARRIVE", label: "◎ Tiba di Tujuan", header: "20 m · TIBA", street: "Tujuan di Kiri", eta: "1 mnt · 07.54", bar: "■■■■■■■", badge: "◎" }
+    ];
+
+    const NEO = {
+      STRAIGHT: ["..◢◣..", ".◢■■◣.", "◢■■■■◣", "..■■..", "..■■..", "..■■.."],
+      TURN_LEFT: ["..◢■...", ".◢■■■■◣", ".◥■■■■■", "..◥■.■■", ".....■■", ".....■■"],
+      TURN_RIGHT: ["...■◣..", "◢■■■■◣.", "■■■■■◤.", "■■.■◤..", "■■.....", "■■....."],
+      SLIGHT_LEFT: ["■■■■◣.", "■■■■..", "■■.■◣.", "◥...■■", "....■■", "....■■"],
+      SLIGHT_RIGHT: [".◢■■■■", "..■■■■", ".◢■.■■", "■■...◤", "■■....", "■■...."],
+      SHARP_LEFT: ["...◢■◣", "..◢■■■", "■◢■.■■", "■■..■■", "■■■.■■", "....■■"],
+      U_TURN_LEFT: ["..◢■■◣.", ".◢■■■■◣", ".■■..■■", "■■■■.■■", "◥■■◤.■■", ".◥◤..■■"],
+      ROUNDABOUT: ["..◢■◣..", ".◢◤.◥◣.", "◢◤...◥◣", "◥◣...◢◤", ".◥◣.◢◤.", "..◥■◤.."],
+      KEEP_RIGHT: ["....◢■◣", "....■■■", ".▪..■■.", ".▪.■■..", "..■■...", "..■■..."],
+      MERGE: ["..◢◣..", ".◢■■◣.", "..■■..", ".■..■.", "■....■", "■....■"],
+      ARRIVE: ["..◢■◣..", ".◢■■■◣.", ".■◤.◥■.", ".◥■■■◤.", "..◥■◤..", "..━━━.."]
+    };
+
+    const CYBER = {
+      STRAIGHT: ["..██..", ".████.", "██████", "..██..", "..██..", "..██.."],
+      TURN_LEFT: ["..██...", ".██████", "███████", ".██..██", "..█..██", ".....██"],
+      TURN_RIGHT: ["...██..", "██████.", "███████", "██..██.", "██..█..", "██....."],
+      SLIGHT_LEFT: ["█████.", "████..", "██.██.", "....██", "....██", "....██"],
+      SLIGHT_RIGHT: [".█████", "..████", ".██.██", "██....", "██....", "██...."],
+      SHARP_LEFT: ["...███", "..████", "█.█.██", "██..██", "███.██", "....██"],
+      U_TURN_LEFT: [".█████.", "███████", "██...██", "████.██", ".██..██", ".....██"],
+      ROUNDABOUT: ["..███..", ".██.██.", "██...██", "██...██", ".██.██.", "..███.."],
+      KEEP_RIGHT: ["...███", "...███", ".▪.██.", "..██..", "..██..", "..██.."],
+      MERGE: ["..██..", ".████.", "..██..", ".█..█.", "█....█", "█....█"],
+      ARRIVE: [".████.", "██..██", "██..██", ".████.", "..██..", ".━━━━."]
+    };
+
+    const STYLES = [
+      { id: "NEO", name: "Neo-Geometric Pro" },
+      { id: "CYBER", name: "Cyber Pixel Bold" },
+      { id: "COMPACT", name: "Compact Minimal" }
+    ];
+
+    let currentStyle = "NEO";
+    let currentScenario = SCENARIOS[0];
+
+    function render() {
+      document.getElementById("bandHeader").textContent = currentScenario.header;
+      document.getElementById("bandStreet").textContent = currentScenario.street;
+      const bandEta = document.getElementById("bandEta");
+      bandEta.textContent = `⏱ ${currentScenario.eta}`;
+      bandEta.classList.toggle("hidden", !document.getElementById("toggleEta").checked);
+      const hudBar = document.getElementById("hudBar");
+      hudBar.textContent = currentScenario.bar;
+      const showBar = document.getElementById("toggleBar").checked && currentStyle !== "COMPACT";
+      hudBar.classList.toggle("visible", showBar);
+
+      const box = document.getElementById("arrowBox");
+      if (currentStyle === "COMPACT") {
+        box.textContent = `┏━━━━━━━┓\n┃   ${currentScenario.badge}   ┃\n┗━━━━━━━┛\n${currentScenario.bar}`;
+      } else {
+        const map = currentStyle === "NEO" ? NEO : CYBER;
+        box.textContent = map[currentScenario.id].map(r => r.replaceAll(".", "\u00A0")).join("\n");
+      }
+
+      document.querySelectorAll("#styleRow button").forEach(b => b.classList.toggle("active", b.dataset.id === currentStyle));
+      document.querySelectorAll("#maneuverGrid button").forEach(b => b.classList.toggle("active", b.dataset.id === currentScenario.id));
+    }
+
+    const styleRow = document.getElementById("styleRow");
+    STYLES.forEach(s => {
+      const btn = document.createElement("button");
+      btn.className = "chip";
+      btn.dataset.id = s.id;
+      btn.textContent = s.name;
+      btn.onclick = () => { currentStyle = s.id; render(); };
+      styleRow.appendChild(btn);
+    });
+
+    const grid = document.getElementById("maneuverGrid");
+    SCENARIOS.forEach(sc => {
+      const btn = document.createElement("button");
+      btn.className = "chip";
+      btn.dataset.id = sc.id;
+      btn.textContent = sc.label;
+      btn.onclick = () => { currentScenario = sc; render(); };
+      grid.appendChild(btn);
+    });
+
+    document.getElementById("toggleBar").onchange = render;
+    document.getElementById("toggleEta").onchange = render;
+    render();
+  </script>
+</body>
+</html>
